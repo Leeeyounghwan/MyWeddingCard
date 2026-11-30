@@ -26,7 +26,17 @@ export function Transportation({ items }: { items: TransportInfo[] }) {
             </dt>
             <dd className={styles.lines}>
               {t.lines.map((l, i) => (
-                <span key={i}>{l}</span>
+                <span key={i}>
+                  {t.kind === 'car' && i === 0 ? (
+                    <>
+                      내비게이션에 <strong>“부평 우림라이온스밸리 주차장”</strong> 검색
+                    </>
+                  ) : t.kind === 'parking' && (i === 0 || i === 1) ? (
+                    <strong>{l}</strong>
+                  ) : (
+                    l
+                  )}
+                </span>
               ))}
             </dd>
           </RevealItem>

@@ -13,6 +13,7 @@ export interface LatLng {
 
 const dest = { name: venue.name, lat: venue.lat, lng: venue.lng }
 const destName = venue.hall ? `${venue.name} ${venue.hall}` : venue.name
+const parkingName = '부평 우림라이온스밸리 주차장'
 
 /** 지도 SDK 가 주소로 좌표를 보정한 경우, 길찾기 링크도 보정된 좌표를 사용합니다. */
 export function setResolvedDestination(p: LatLng) {
@@ -78,7 +79,7 @@ export function openTmap(_from?: LatLng | null) {
     toast('티맵은 모바일 앱에서 이용할 수 있어요.', 2600)
     return
   }
-  const app = `tmap://route?goalname=${enc(destName)}&goalx=${dest.lng}&goaly=${dest.lat}`
+  const app = `tmap://route?goalname=${enc(parkingName)}&goalx=${dest.lng}&goaly=${dest.lat}`
   const store = isIOS
     ? 'https://apps.apple.com/kr/app/id431589174'
     : isAndroid

@@ -14,6 +14,7 @@ interface SheetProps {
   children: ReactNode
   /** sheet: 하단에서 올라오는 시트 / dialog: 가운데 모달 */
   variant?: 'sheet' | 'dialog'
+  headerAction?: ReactNode
 }
 
 const FOCUSABLE =
@@ -30,7 +31,7 @@ export function Sheet(props: SheetProps) {
   return createPortal(<AnimatePresence>{props.open && <SheetInner {...props} />}</AnimatePresence>, document.body)
 }
 
-function SheetInner({ onClose, title, eyebrow, children, variant = 'sheet' }: SheetProps) {
+function SheetInner({ onClose, title, eyebrow, children, variant = 'sheet', headerAction }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const onCloseRef = useRef(onClose)
@@ -105,6 +106,7 @@ function SheetInner({ onClose, title, eyebrow, children, variant = 'sheet' }: Sh
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
+          {headerAction && <div className={styles.headerAction}>{headerAction}</div>}
           <button type="button" className={styles.close} onClick={onClose} aria-label="닫기">
             <X size={20} strokeWidth={1.5} aria-hidden="true" />
           </button>

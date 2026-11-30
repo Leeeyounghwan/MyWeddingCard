@@ -43,3 +43,8 @@
   color: var(--color-text-muted);
   line-height: 1.75;
 }
+
+.lines strong {
+  font-weight: 700;
+  color: var(--color-text);
+}
