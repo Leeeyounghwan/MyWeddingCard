@@ -1,0 +1,137 @@
+.section {
+  padding: var(--space-7) var(--gutter);
+}
+
+.section[data-wedding-day] {
+  padding-block: 0 var(--space-4);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--day-rule, var(--color-line));
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-surface-strong);
+  color: var(--day-ink, var(--color-primary));
+}
+
+.cardContent h2 {
+  font-size: var(--fs-md);
+  line-height: 1.35;
+}
+
+.cardContent p {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.cardContent .deadline {
+  color: var(--color-text-muted);
+}
+
+.cardContent button {
+  margin-top: var(--space-3);
+}
+
+.sheetContent {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.previewNote,
+.result {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--fs-sm);
+}
+
+.fileRules,
+.selectionCount {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pickerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pickerActions button {
+  flex: 1 0 auto;
+  padding-inline: var(--space-3);
+}
+
+.errors {
+  color: var(--color-danger);
+  font-size: var(--fs-sm);
+}
+
+.photoList li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-line);
+}
+
+.thumbnail {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-strong);
+  color: var(--color-text-muted);
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fileName {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.transferStatus {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--color-primary);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+}
+
+.remove:hover {
+  background: var(--color-surface);
+}

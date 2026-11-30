@@ -1,4 +1,4 @@
-import { Copy, Phone } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, Copy, Phone, SquareParking } from 'lucide-react'
 import { Suspense, useCallback, useState } from 'react'
 import { venue } from '../../data/wedding'
 import { transportation } from '../../data/transportation'
@@ -17,10 +17,17 @@ function MapAppIcon({ app }: { app: 'naver' | 'kakao' | 'tmap' }) {
 }
 
 type MapApp = 'naver' | 'kakao' | 'tmap'
+const mapApps = [
+  { id: 'naver', label: '네이버지도', destination: '예식장까지' },
+  { id: 'kakao', label: '카카오맵', destination: '예식장까지' },
+  { id: 'tmap', label: '티맵', destination: '주차장까지' },
+] as const
+const parking = transportation.find((item) => item.kind === 'parking')
 
-export function Location() {
+export function Location({ weddingDay = false }: { weddingDay?: boolean }) {
   const [mapFailed, setMapFailed] = useState(false)
   const [parkingGuideOpen, setParkingGuideOpen] = useState(false)
+  const [showMap, setShowMap] = useState(false)
   const onMapError = useCallback(() => setMapFailed(true), [])
   const openRoute = useCallback(async (app: MapApp) => {
     const result = await getCurrentPosition()
@@ -31,11 +38,37 @@ export function Location() {
     else openTmap(from)
   }, [])
 
+  const map = (
+    <Reveal className={styles.mapFrame} delay={0.1}>
+      <div className={styles.map}>
+        {MapView && !mapFailed ? (
+          <Suspense fallback={<StaticMap />}>
+            <MapView lat={venue.lat} lng={venue.lng} title={venue.name} address={venue.address} onError={onMapError} />
+          </Suspense>
+        ) : (
+          <StaticMap />
+        )}
+      </div>
+    </Reveal>
+  )
+  const parkingButton = transportation.length > 0 && (
+    <button type="button" className={styles.parkingGuideButton} onClick={() => setParkingGuideOpen(true)}>
+      주차 상세 안내
+    </button>
+  )
+  const transport = transportation.length > 0 && <Transportation items={transportation} />
+  const Details = weddingDay ? 'div' : Reveal
+
   return (
-    <Section id="location" eyebrow="Location" title="오시는 길" className={styles.section}>
-      <Reveal className={styles.venue}>
-        <h3 className={styles.name}>{venue.name}</h3>
-        {venue.hall && <p className={styles.hall}>{venue.hall}</p>}
+    <Section id="location" eyebrow={weddingDay ? undefined : 'Location'} title="오시는 길"
+      className={weddingDay ? styles.daySection : styles.section}>
+      <Details className={styles.venue}>
+        {!weddingDay && (
+          <>
+            <h3 className={styles.name}>{venue.name}</h3>
+            {venue.hall && <p className={styles.hall}>{venue.hall}</p>}
+          </>
+        )}
         <p className={styles.address}>
           {venue.address}
           <button
@@ -45,6 +78,7 @@ export function Location() {
             aria-label="주소 복사"
           >
             <Copy size={14} strokeWidth={1.5} aria-hidden="true" />
+            {weddingDay && <span>복사</span>}
           </button>
         </p>
         {venue.addressDetail && <p className={styles.detail}>{venue.addressDetail}</p>}
@@ -53,58 +87,57 @@ export function Location() {
             <Phone size={13} strokeWidth={1.5} aria-hidden="true" /> {venue.tel}
           </a>
         )}
-      </Reveal>
+      </Details>
 
-      <Reveal className={styles.mapFrame} delay={0.1}>
-        <div className={styles.map}>
-          {MapView && !mapFailed ? (
-            <Suspense fallback={<StaticMap />}>
-              <MapView lat={venue.lat} lng={venue.lng} title={venue.name} address={venue.address} onError={onMapError} />
-            </Suspense>
-          ) : (
-            <StaticMap />
-          )}
-        </div>
-      </Reveal>
+      {!weddingDay && map}
 
-      <Reveal className={styles.apps} delay={0.15}>
-        <div className={styles.appsHead}>
-          <span>지도 앱 길찾기</span>
-          <small>현재 위치에서 목적지까지</small>
+      <Details className={styles.apps} {...(!weddingDay && { delay: 0.15 })}>
+        {!weddingDay && (
+          <div className={styles.appsHead}>
+            <span>지도 앱 길찾기</span>
+            <small>현재 위치에서 목적지까지</small>
+          </div>
+        )}
+        <div className={weddingDay ? styles.dayAppList : styles.appGrid}>
+          {mapApps.map(({ id, label, destination }) => (
+            <button key={id} type="button" className={styles.app} onClick={() => void openRoute(id)}>
+              <MapAppIcon app={id} />
+              <span className={styles.appText}>
+                <strong>{label}</strong>
+                <small>{destination}</small>
+              </span>
+              {weddingDay && <ArrowUpRight size={16} aria-hidden="true" />}
+            </button>
+          ))}
         </div>
-        <div className={styles.appGrid}>
-          <button type="button" className={styles.app} onClick={() => void openRoute('naver')}>
-            <MapAppIcon app="naver" />
-            <span className={styles.appText}>
-              <strong>네이버지도</strong>
-              <small>예식장까지</small>
-            </span>
-          </button>
-          <button type="button" className={styles.app} onClick={() => void openRoute('kakao')}>
-            <MapAppIcon app="kakao" />
-            <span className={styles.appText}>
-              <strong>카카오맵</strong>
-              <small>예식장까지</small>
-            </span>
-          </button>
-          <button type="button" className={styles.app} onClick={() => void openRoute('tmap')}>
-            <MapAppIcon app="tmap" />
-            <span className={styles.appText}>
-              <strong>티맵</strong>
-              <small>주차장까지</small>
-            </span>
-          </button>
-        </div>
-      </Reveal>
+      </Details>
 
-      {transportation.length > 0 && (
+      {weddingDay ? (
         <>
-          <Transportation items={transportation} />
-          <button type="button" className={styles.parkingGuideButton} onClick={() => setParkingGuideOpen(true)}>
-            주차 상세 안내
-          </button>
+          {parking && (
+            <button type="button" className={styles.dayParking} aria-haspopup="dialog" onClick={() => setParkingGuideOpen(true)}>
+              <SquareParking size={21} aria-hidden="true" />
+              <span>
+                <strong>주차 상세 안내</strong>
+                {parking.lines.slice(0, 2).map((line) => <small key={line}>{line}</small>)}
+              </span>
+              <ChevronRight size={17} aria-hidden="true" />
+            </button>
+          )}
+          <div className={styles.dayTravel}>
+            {transportation.filter((item) => item.kind !== 'parking').map((item) => (
+              <details key={item.kind}>
+                <summary>{item.title} <ChevronRight size={16} aria-hidden="true" /></summary>
+                <ul>{item.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+              </details>
+            ))}
+            <details onToggle={(event) => setShowMap(event.currentTarget.open)}>
+              <summary>지도 보기 <ChevronRight size={16} aria-hidden="true" /></summary>
+              {showMap && map}
+            </details>
+          </div>
         </>
-      )}
+      ) : <>{transport}{parkingButton}</>}
 
       <Sheet
         open={parkingGuideOpen}

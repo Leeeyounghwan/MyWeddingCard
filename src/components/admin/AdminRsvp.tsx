@@ -1,14 +1,16 @@
 import { Download, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { adminAvailable, deleteGuestbookAdmin, listGuestbookAdmin, listRsvps, type RsvpRow } from '../../lib/admin'
+import { deleteAdminSelection, type AdminRequest, type RsvpRow } from '../../lib/admin'
 import type { GuestbookEntry } from '../../lib/guestbook'
 import { toUserMessage } from '../../lib/supabase'
 import { toast } from '../../lib/toast'
 import { Button } from '../common/Button'
 import styles from './AdminRsvp.module.css'
+import { AdminGuestPhotos } from './AdminGuestPhotos'
 
 type Filter = 'all' | 'attending' | 'absent'
-type AdminTab = 'rsvp' | 'guestbook'
+type AdminTab = 'rsvp' | 'guestbook' | 'photos'
+const tabLabel = { rsvp: '참석 여부 관리', guestbook: '방명록 관리', photos: '하객 사진' } as const
 
 const sideLabel = { groom: '신랑측', bride: '신부측' } as const
 const mealLabel = { yes: '식사', no: '식사 안 함', undecided: '식사 미정' } as const
@@ -55,7 +57,7 @@ function downloadGuestbookCsv(rows: GuestbookEntry[]) {
   URL.revokeObjectURL(url)
 }
 
-export function AdminRsvp({ adminKey }: { adminKey: string }) {
+export function AdminRsvp({ request, onLogout }: { request: AdminRequest; onLogout: () => void }) {
   const [activeTab, setActiveTab] = useState<AdminTab>('rsvp')
   const [rows, setRows] = useState<RsvpRow[]>([])
   const [guestbookRows, setGuestbookRows] = useState<GuestbookEntry[]>([])
@@ -65,14 +67,34 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [guestbookLoading, setGuestbookLoading] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+
+  function changeTab(tab: AdminTab) {
+    if (tab === activeTab) return
+    setActiveTab(tab)
+    setSelected(new Set())
+    setError(null)
+  }
+
+  function toggleSelected(id: string, checked: boolean) {
+    setSelected((current) => {
+      const next = new Set(current)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
 
   const load = async () => {
     setLoading(true)
     setError(null)
     try {
-      const [rsvpRows, entries] = await Promise.all([listRsvps(adminKey), listGuestbookAdmin(adminKey)])
-      setRows(rsvpRows)
-      setGuestbookRows(entries)
+      const [rsvps, guestbook] = await Promise.all([
+        request<{ rows: RsvpRow[] }>({ action: 'admin-rsvp' }),
+        request<{ rows: GuestbookEntry[] }>({ action: 'admin-guestbook' }),
+      ])
+      setRows(rsvps.rows)
+      setGuestbookRows(guestbook.rows)
     } catch (e) {
       setError(toUserMessage(e))
     } finally {
@@ -80,14 +102,21 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
     }
   }
 
-  const removeGuestbook = async (entry: GuestbookEntry) => {
-    if (!window.confirm(`'${entry.name}'님의 방명록을 삭제할까요?`)) return
+  const removeSelection = async (ids: string[]) => {
+    const rsvp = activeTab === 'rsvp'
+    if (!ids.length || !window.confirm(rsvp
+      ? `참석 응답 ${ids.length}건을 삭제할까요? 삭제한 응답은 복구할 수 없습니다.`
+      : `방명록 ${ids.length}건을 청첩장과 관리 목록에서 숨길까요?`)) return
     setGuestbookLoading(true)
     setError(null)
     try {
-      await deleteGuestbookAdmin(adminKey, entry.id)
-      setGuestbookRows((current) => current.filter((item) => item.id !== entry.id))
-      toast('방명록이 삭제되었습니다')
+      await deleteAdminSelection(request, rsvp ? 'admin-delete-rsvps' : 'admin-delete-entries', ids, (deleted) => {
+        const batch = new Set(deleted)
+        if (rsvp) setRows((current) => current.filter((item) => !batch.has(item.id)))
+        else setGuestbookRows((current) => current.filter((item) => !batch.has(item.id)))
+        setSelected((current) => new Set([...current].filter((id) => !batch.has(id))))
+      })
+      toast(rsvp ? '선택한 참석 응답을 삭제했어요.' : '선택한 방명록을 숨겼어요.')
     } catch (e) {
       setError(toUserMessage(e))
     } finally {
@@ -96,7 +125,7 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
   }
 
   useEffect(() => {
-    if (adminAvailable) void load()
+    void load()
   }, [])
 
   const filtered = useMemo(
@@ -123,31 +152,32 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
     [rows],
   )
 
-  if (!adminKey) {
-    return <main className={styles.page}>관리 URL의 키가 비어 있습니다.</main>
-  }
-
-  if (!adminAvailable) {
-    return <main className={styles.page}>Supabase 설정 후 사용할 수 있습니다.</main>
-  }
+  const visibleItems = activeTab === 'rsvp' ? filtered : guestbookRows
+  const allVisibleSelected = visibleItems.length > 0 && visibleItems.every(({ id }) => selected.has(id))
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>YE Admin</p>
-        <h1>{activeTab === 'rsvp' ? '참석 여부 관리' : '방명록 관리'}</h1>
+        <div className={styles.adminTop}>
+          <p className={styles.eyebrow}>YE Admin</p>
+          <Button size="sm" variant="ghost" onClick={onLogout}>로그아웃</Button>
+        </div>
+        <h1>{tabLabel[activeTab]}</h1>
         <nav className={styles.tabs} aria-label="관리 메뉴">
-          <button type="button" className={styles.tab} data-active={activeTab === 'rsvp'} onClick={() => setActiveTab('rsvp')}>
+          <button type="button" className={styles.tab} data-active={activeTab === 'rsvp'} disabled={guestbookLoading} onClick={() => changeTab('rsvp')}>
             참석 여부 관리
             <span>{rows.length}</span>
           </button>
-          <button type="button" className={styles.tab} data-active={activeTab === 'guestbook'} onClick={() => setActiveTab('guestbook')}>
+          <button type="button" className={styles.tab} data-active={activeTab === 'guestbook'} disabled={guestbookLoading} onClick={() => changeTab('guestbook')}>
             방명록 관리
             <span>{guestbookRows.length}</span>
           </button>
+          <button type="button" className={styles.tab} data-active={activeTab === 'photos'} disabled={guestbookLoading} onClick={() => changeTab('photos')}>
+            하객 사진
+          </button>
         </nav>
-        <div className={styles.actions}>
-          <Button size="sm" variant="soft" icon={<RefreshCw size={14} aria-hidden="true" />} loading={loading} onClick={load}>
+        {activeTab !== 'photos' && <div className={styles.actions}>
+          <Button size="sm" variant="soft" icon={<RefreshCw size={14} aria-hidden="true" />} loading={loading} disabled={guestbookLoading} onClick={load}>
             새로고침
           </Button>
           <Button
@@ -159,8 +189,10 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
           >
             CSV
           </Button>
-        </div>
+        </div>}
       </header>
+
+      {activeTab === 'photos' && <AdminGuestPhotos request={request} formatDate={fmtDate} />}
 
       {activeTab === 'rsvp' && <section className={styles.summary} aria-label="참석 집계">
         <div>
@@ -182,20 +214,43 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
       </section>}
 
       {activeTab === 'rsvp' && <section className={styles.filters} aria-label="필터">
-        <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+        <select value={filter} onChange={(e) => { setFilter(e.target.value as Filter); setSelected(new Set()) }}>
           <option value="all">전체</option>
           <option value="attending">참석</option>
           <option value="absent">불참</option>
         </select>
-        <select value={side} onChange={(e) => setSide(e.target.value as typeof side)}>
+        <select value={side} onChange={(e) => { setSide(e.target.value as typeof side); setSelected(new Set()) }}>
           <option value="all">양가 전체</option>
           <option value="groom">신랑측</option>
           <option value="bride">신부측</option>
         </select>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="이름, 연락처, 메모 검색" />
+        <input value={query} onChange={(e) => { setQuery(e.target.value); setSelected(new Set()) }} placeholder="이름, 연락처, 메모 검색" />
       </section>}
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {activeTab !== 'photos' && error ? <p className={styles.error}>{error}</p> : null}
+
+      {activeTab !== 'photos' && (visibleItems.length > 0 || selected.size > 0) && <div className={styles.selectionToolbar}>
+        <label className={styles.photoSelectAll}>
+          <input type="checkbox" checked={allVisibleSelected} disabled={loading || guestbookLoading || !visibleItems.length}
+            ref={(element) => { if (element) element.indeterminate = !allVisibleSelected && visibleItems.some(({ id }) => selected.has(id)) }}
+            onChange={(event) => {
+              const checked = event.target.checked
+              setSelected((current) => {
+                const next = new Set(current)
+                for (const { id } of visibleItems) {
+                  if (checked) next.add(id)
+                  else next.delete(id)
+                }
+                return next
+              })
+            }} />
+          표시된 항목 전체 선택
+        </label>
+        <Button size="sm" className={styles.dangerButton} loading={guestbookLoading} disabled={loading || !selected.size}
+          icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => void removeSelection([...selected])}>
+          선택 삭제{selected.size > 0 && ` (${selected.size})`}
+        </Button>
+      </div>}
 
       {activeTab === 'rsvp' && <section className={styles.list} aria-busy={loading}>
         {filtered.length === 0 ? (
@@ -205,7 +260,8 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
             <article key={r.id} className={styles.card}>
               <div className={styles.cardHead}>
                 <div>
-                  <strong>{r.name}</strong>
+                  <label className={styles.rowSelect}><input type="checkbox" checked={selected.has(r.id)} disabled={loading || guestbookLoading}
+                    aria-label={`${r.name} 참석 응답 선택`} onChange={(event) => toggleSelected(r.id, event.target.checked)} /><strong>{r.name}</strong></label>
                   <span>{sideLabel[r.side]}</span>
                 </div>
                 <em data-attending={r.attending}>{r.attending ? '참석' : '불참'}</em>
@@ -246,11 +302,12 @@ export function AdminRsvp({ adminKey }: { adminKey: string }) {
             {guestbookRows.map((entry) => (
               <article key={entry.id} className={styles.guestbookCard}>
                 <div className={styles.guestbookHead}>
-                  <strong>{entry.name}</strong>
+                  <label className={styles.rowSelect}><input type="checkbox" checked={selected.has(entry.id)} disabled={loading || guestbookLoading}
+                    aria-label={`${entry.name} 방명록 선택`} onChange={(event) => toggleSelected(entry.id, event.target.checked)} /><strong>{entry.name}</strong></label>
                   <time dateTime={entry.created_at}>{fmtDate(entry.created_at)}</time>
                 </div>
                 <p>{entry.message}</p>
-                <button type="button" className={styles.deleteButton} onClick={() => void removeGuestbook(entry)} disabled={guestbookLoading}>
+                <button type="button" className={styles.deleteButton} onClick={() => void removeSelection([entry.id])} disabled={loading || guestbookLoading}>
                   <Trash2 size={14} aria-hidden="true" />
                   삭제
                 </button>

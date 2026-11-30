@@ -1,0 +1,77 @@
+.weddingDay {
+  --section-y: var(--space-7);
+  --day-ink: #522d37;
+  --day-rule: #e9dfda;
+  background: #fdfbf8;
+}
+
+.dayHeader {
+  padding: var(--space-5) var(--gutter) var(--space-4);
+  border-top: 4px solid var(--day-ink);
+  background: #f8f0eb;
+}
+
+.dayHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  color: var(--day-ink);
+}
+
+.dayLabel {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.dayHeading h1 {
+  grid-column: 1 / -1;
+  font-family: 'AppleMyungjo', Batang, var(--font-serif);
+  font-size: clamp(2rem, 9vw, 2.625rem);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.dayHeading h1 > span:first-child {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.dayDetails {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--day-rule);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+}
+
+.dayDetails p {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.dayDetails svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--day-ink);
+}
+
+.dayHall {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.dayHeader .dayContact {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-color: var(--day-rule);
+  background: #fdfbf8;
+  color: var(--day-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}

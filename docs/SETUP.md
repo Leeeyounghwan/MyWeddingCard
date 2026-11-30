@@ -132,13 +132,7 @@ cp .env.example .env
    - RSVP: Table Editor → `rsvp`
    - 집계: SQL Editor 에서 `select * from private.rsvp_summary;`
    - 금칙어 추가: `insert into private.blocked_words(word) values ('단어');`
-5. 관리자 URL 로 RSVP 를 확인하려면 SQL Editor 에서 관리자 키를 1회 설정합니다.
-   ```sql
-   insert into private.settings (key, value)
-   values ('admin_key_hash', extensions.crypt('yhej270425', extensions.gen_salt('bf', 10)))
-   on conflict (key) do update set value = excluded.value;
-   ```
-   접속 주소는 `https://배포주소/?admin=yhej270425` 입니다.
+5. 참석 여부·방명록·하객 사진 관리는 사이트의 `/manage`에서 로그인합니다. 비밀번호 설정은 아래 **관리 화면**을 참고하세요.
 6. 예식이 끝나고 한 달 안에 RSVP 연락처를 삭제하세요. RSVP 동의 문구에 이 보유 기간을 약속했습니다.
    ```sql
    update public.rsvp set phone = null;
@@ -170,7 +164,6 @@ cp .env.example .env
 | `add_guestbook(name, message, password)` | 길이 검증, 링크 차단, 금칙어, 10분 내 중복을 검사합니다. IP 당 10분 3회, 전체 1시간 60회로 제한하고 비밀번호는 bcrypt 로 저장합니다. |
 | `delete_guestbook(id, password)` | 비밀번호가 맞으면 숨김 처리(soft delete)합니다. 시도는 IP 당 10분 10회로 제한합니다. |
 | `submit_rsvp(...)` | 입력을 검증하고 IP 당 10분 5회로 제한합니다. |
-| `get_rsvp_admin(key)` | 관리자 키가 맞을 때 RSVP 관리 화면에 필요한 목록을 반환합니다. |
 
 두 테이블 모두 RLS 가 켜져 있고 정책은 없습니다. anon 과 authenticated 의 테이블 권한도 모두 회수했으므로, 브라우저에서 테이블에 직접 접근할 수 없습니다.
 
@@ -194,6 +187,28 @@ cp .env.example .env
 3. **Web 서비스 URL** 에 위와 같은 도메인을 등록합니다.
 
 좌표는 `src/data/wedding.ts → venue.lat/lng` 에 있습니다. 현재 값은 갈산역 2번 출구 근처의 **대략값**입니다. 카카오맵에서 예식장을 검색해 정확한 좌표로 바꿔주세요. 티맵 · 네이버 앱 딥링크가 이 값을 사용합니다.
+
+### 본식 사진 모으기
+
+1. 기존 Supabase 프로젝트가 정지되어 있다면 대시보드에서 **Resume project**를 선택합니다. 재개가 끝나면 기존 참석 회신과 방명록 연결을 확인합니다. [Supabase 재개 안내](https://supabase.com/docs/guides/platform/free-project-pausing)
+2. 같은 프로젝트에서 [`20261130_guest_photos.sql`](../supabase/migrations/20261130_guest_photos.sql)을 적용합니다. 새 프로젝트라면 기본 스키마를 먼저 적용합니다. `guest-photos` 버킷은 비공개이고 접수 설정은 기본적으로 꺼져 있습니다.
+3. Supabase CLI 3에서 `supabase functions deploy guest-photos --remote=<프로젝트 ID> --no-verify-jwt --use-api`로 함수를 배포합니다. 함수는 프로젝트의 공개 API 키를 확인하고, 브라우저의 업로드 요청을 접수 기간과 용량 제한으로 제어합니다. Supabase 비밀 키는 함수 환경에만 둡니다.
+4. 테스트 프로젝트에서 `update public.guest_photo_settings set enabled = true where id;`로 접수를 열고, 로컬 `.env.local`에 `VITE_GUEST_PHOTOS_ENABLED=true`를 넣어 개발 서버를 재시작합니다. 일반 청첩장과 당일 미리보기에서 테스트 사진을 전송하고 Storage에서 원본과 `guest_photo_uploads.received_at`을 확인합니다. 한 사진의 네트워크를 끊었다가 다시 보내고, 같은 접수 ID가 중복 기록되지 않는지도 확인합니다.
+5. 운영 프로젝트에서 접수를 열고 사이트를 배포합니다. GitHub Pages 빌드는 사진 접수를 기본으로 표시하며, `VITE_GUEST_PHOTOS_ENABLED` Repository Variable을 `false`로 설정하면 숨길 수 있습니다. 서버 기본 마감은 **2027-05-09 23:59 한국시간**까지이며, 접수 기간은 `guest_photo_settings.closes_at`에서 변경합니다. 기본 사진 용량 예산은 700MiB이며 개별 파일은 15MiB까지 접수합니다. 저장소 전체 사용량을 확인하고 `guest_photo_settings.capacity_bytes`를 조정합니다.
+
+### 관리 화면
+
+`supabase/migrations/20261130_manage_login.sql`을 적용한 뒤 `guest-photos` Edge Function을 배포합니다. 최초 설정을 위해 Supabase **Edge Functions → Secrets**의 `GUEST_PHOTOS_ADMIN_KEY`에 24~128자 임시 비밀번호를 설정합니다. Codex의 로컬 개발 서버는 같은 키가 있는 `.guest-photos-admin.local` 파일로 연결되어 있으면 `0000`으로 최초 설정 화면을 열 수 있습니다. 첫 로그인에서 직접 정한 8~50자 비밀번호를 저장하면 초기 비밀번호는 만료됩니다. 한글과 단어 사이 공백을 사용할 수 있습니다. URL, `VITE_` 환경 변수, 커밋에는 비밀번호를 넣지 마세요.
+
+로그인하면 **참석 여부 관리**, **방명록 관리**, **하객 사진**을 모두 열 수 있습니다. 세션은 현재 탭 메모리에만 저장되고 4시간 후 또는 새로고침 시 다시 로그인합니다. 이미 운영 중인 사이트는 `/manage` 프런트엔드가 배포된 후 `supabase/retire_legacy_admin.sql`을 실행해 이전 URL 키 방식의 RPC 접근을 종료합니다.
+
+하객 사진 목록에는 접수 완료된 사진만 표시됩니다. 미리보기 링크는 5분, 원본 다운로드 링크는 1분 동안 유효합니다. 미리보기 링크가 만료되면 **새로고침**을 누릅니다.
+
+다운로드할 사진은 각 미리보기 왼쪽 위에서 선택합니다. **전체 선택**은 다른 페이지의 사진까지 포함하며, **ZIP 다운로드**를 누르면 선택한 원본이 하나의 ZIP 파일에 담깁니다.
+
+각 관리 탭에서 항목을 체크한 뒤 **선택 삭제**를 누르면 확인 창이 나타납니다. 참석 응답과 사진은 삭제되며, 방명록은 기존 방명록 처리 방식에 따라 비공개로 바뀝니다.
+
+사진은 이후 Supabase Storage에서 원본을 내려받을 수 있습니다. 접수 완료 목록은 `guest_photo_uploads`의 `received_at`이 채워진 항목이며, 검증 과정에서 브라우저가 닫힌 파일은 미완료 기록과 함께 남을 수 있습니다. 저장 공간을 회수할 때는 해당 파일을 Storage 대시보드에서 정리합니다. 접수 중지는 `enabled = false`로 설정하고, 필요하면 배포 플래그도 끕니다.
 
 ## 9. GitHub Pages 배포
 

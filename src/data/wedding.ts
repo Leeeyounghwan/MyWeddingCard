@@ -100,4 +100,6 @@ export const features = {
   music: true,
   /** RSVP 마감일 (선택, ISO). 지나면 폼 대신 마감 안내를 보여줍니다. */
   rsvpDeadline: '2027-04-18T23:59:59+09:00',
+  /** 사진 접수는 이 시각부터 마감으로 표시합니다. */
+  guestPhotoClosesAt: '2027-05-10T00:00:00+09:00',
 }

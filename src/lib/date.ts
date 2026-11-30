@@ -53,6 +53,11 @@ export function toKstParts(date: Date): KstParts {
 export const weddingDate = new Date(ceremony.dateTime)
 export const wd = toKstParts(weddingDate)
 
+export function isWeddingDay(now = new Date()): boolean {
+  const { year, month, day } = toKstParts(now)
+  return year === wd.year && month === wd.month && day === wd.day
+}
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export const weekdayKo = WEEKDAYS_KO[wd.weekday]

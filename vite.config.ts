@@ -1,6 +1,51 @@
 import react from '@vitejs/plugin-react'
+import { readFile } from 'node:fs/promises'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { media, meta } from './src/data/site.ts'
+
+function localManageSetup(base: string, env: Record<string, string>): Plugin {
+  return {
+    name: 'local-manage-setup',
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        if (request.url === `${base}manage`) {
+          response.statusCode = 302
+          response.setHeader('Location', `${base}manage/`)
+          return response.end()
+        }
+        if (request.url !== `${base}__manage_setup`) return next()
+        const port = request.socket.localPort
+        const hosts = [`localhost:${port}`, `127.0.0.1:${port}`, `[::1]:${port}`]
+        const host = request.headers.host ?? ''
+        response.setHeader('Content-Type', 'application/json')
+        response.setHeader('Cache-Control', 'no-store')
+        if (request.method !== 'POST' || request.headers['x-initial-password'] !== '0000' ||
+          !hosts.includes(host) || request.headers.origin !== `http://${host}` ||
+          !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress ?? '')) {
+          response.statusCode = 403
+          return response.end('{"error":"ADMIN_DENIED"}')
+        }
+        try {
+          const file = await readFile('.guest-photos-admin.local', 'utf8')
+          const password = file.match(/^GUEST_PHOTOS_ADMIN_KEY=(.+)$/m)?.[1].trim()
+          if (!password) throw new Error('Missing bootstrap key')
+          const result = await fetch(new URL('/functions/v1/guest-photos', env.VITE_SUPABASE_URL), {
+            method: 'POST', signal: AbortSignal.timeout(10_000),
+            headers: { apikey: env.VITE_SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'admin-login', password }),
+          })
+          const data = await result.json() as { setup?: boolean }
+          const denied = result.ok && data.setup !== true
+          response.statusCode = denied ? 403 : result.status
+          response.end(JSON.stringify(denied ? { error: 'ADMIN_DENIED' } : data))
+        } catch {
+          response.statusCode = 503
+          response.end('{"error":"ADMIN_NOT_CONFIGURED"}')
+        }
+      })
+    },
+  }
+}
 
 /**
  * index.html 의 __OG_TITLE__ 등 자리표시자를 src/data/site.ts 의 값으로 치환합니다.
@@ -14,7 +59,7 @@ function htmlMeta(siteUrl: string, base: string): Plugin {
   return {
     name: 'wedding-html-meta',
     transformIndexHtml(html, ctx) {
-      if (!siteUrl && !ctx.server) {
+      if (!siteUrl && !ctx.server && html.includes('__OG_IMAGE__')) {
         console.warn('\n⚠️  VITE_SITE_URL 이 비어 있어 og:image 가 상대경로로 들어갑니다. (카카오톡 미리보기 이미지가 안 나올 수 있음)\n')
       }
       return html
@@ -42,8 +87,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     base,
-    plugins: [react(), htmlMeta(siteUrl, base)],
+    plugins: [react(), htmlMeta(siteUrl, base), localManageSetup(base, env)],
     build: {
+      rolldownOptions: { input: ['index.html', 'manage/index.html'] },
       target: 'es2020',
       cssCodeSplit: true,
       sourcemap: false,

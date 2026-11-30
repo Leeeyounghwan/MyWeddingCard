@@ -28,6 +28,13 @@
 
 .track::-webkit-scrollbar { display: none; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .track,
+  .thumbs {
+    scroll-behavior: smooth;
+  }
+}
+
 .slide {
   flex: 0 0 100%;
   min-width: 0;
@@ -37,7 +44,8 @@
   height: 100%;
 }
 
-.slide img {
+.slide img,
+.outgoing {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -45,6 +53,16 @@
   backface-visibility: hidden;
   pointer-events: none;
   -webkit-user-drag: none;
+}
+
+.outgoing {
+  position: absolute;
+  inset: 0;
+  animation: fade-out 320ms ease-in-out both;
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
 }
 
 .arrow {

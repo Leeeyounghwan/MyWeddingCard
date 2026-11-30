@@ -3,6 +3,7 @@ import { Countdown } from './components/countdown/Countdown'
 import { Couple } from './components/couple/Couple'
 import { Ending } from './components/ending/Ending'
 import { Gallery } from './components/gallery/Gallery'
+import { GuestPhotos, guestPhotosVisible } from './components/guest-photos/GuestPhotos'
 import { Guestbook } from './components/guestbook/Guestbook'
 import { Location } from './components/location/Location'
 import { Rsvp } from './components/rsvp/Rsvp'
@@ -19,6 +20,7 @@ export default function BelowFold() {
       <WeddingDay>{features.countdown && <Countdown />}</WeddingDay>
       <Couple />
       <Gallery />
+      {guestPhotosVisible && <GuestPhotos />}
       <Location />
       {features.rsvp && <Rsvp />}
       {features.guestbook && <Guestbook />}

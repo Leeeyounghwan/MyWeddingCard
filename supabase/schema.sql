@@ -9,7 +9,7 @@
 --   · 모든 접근은 아래 RPC 함수(security definer)로만 가능하며, 함수가 입력 검증 · 속도 제한을 수행합니다.
 --   · 방명록 비밀번호는 bcrypt(pgcrypto crypt) 해시로만 저장되고, 조회 함수는 해시 컬럼을 절대 반환하지 않습니다.
 --   · IP 는 원문 저장 없이 salt 를 섞은 SHA-256 해시로만 속도 제한에 사용합니다.
---   · RSVP 관리는 관리자 키가 있는 RPC 로만 조회합니다.
+--   · RSVP 관리는 Edge Function의 관리자 세션 검증 후 조회합니다.
 -- ============================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -380,10 +380,7 @@ end;
 $$;
 
 -- RSVP 관리자 조회
--- 관리자 키 설정(SQL Editor 에서 1회 실행):
--- insert into private.settings (key, value)
--- values ('admin_key_hash', extensions.crypt('yhej270425', extensions.gen_salt('bf', 10)))
--- on conflict (key) do update set value = excluded.value;
+-- 기존 관리자 클라이언트 호환용 함수입니다. 새 관리 화면은 Edge Function을 사용합니다.
 create or replace function public.get_rsvp_admin(p_key text)
 returns table (
   id uuid,
@@ -423,18 +420,15 @@ $$;
 revoke all on function public.get_guestbook(int, int) from public;
 revoke all on function public.add_guestbook(text, text, text) from public;
 revoke all on function public.delete_guestbook(uuid, text) from public;
-revoke all on function public.get_guestbook_admin(text) from public;
-revoke all on function public.admin_delete_guestbook(text, uuid) from public;
+revoke all on function public.get_guestbook_admin(text) from public, anon, authenticated;
+revoke all on function public.admin_delete_guestbook(text, uuid) from public, anon, authenticated;
 revoke all on function public.submit_rsvp(text, text, boolean, int, text, text, text) from public;
-revoke all on function public.get_rsvp_admin(text) from public;
+revoke all on function public.get_rsvp_admin(text) from public, anon, authenticated;
 
 grant execute on function public.get_guestbook(int, int) to anon, authenticated;
 grant execute on function public.add_guestbook(text, text, text) to anon, authenticated;
 grant execute on function public.delete_guestbook(uuid, text) to anon, authenticated;
-grant execute on function public.get_guestbook_admin(text) to anon, authenticated;
-grant execute on function public.admin_delete_guestbook(text, uuid) to anon, authenticated;
 grant execute on function public.submit_rsvp(text, text, boolean, int, text, text, text) to anon, authenticated;
-grant execute on function public.get_rsvp_admin(text) to anon, authenticated;
 
 -- ────────────────────────────────────────────────────────────────────────────
 -- 5. 관리용 뷰 (Dashboard · SQL Editor 에서만 사용. API 에서는 접근 불가)

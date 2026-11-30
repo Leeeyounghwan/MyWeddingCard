@@ -1,3 +1,7 @@
+:global(body.manage-page #root) {
+  max-width: 52rem;
+}
+
 .page {
   min-height: 100vh;
   padding: var(--space-6) var(--gutter) calc(var(--space-8) + env(safe-area-inset-bottom));
@@ -10,9 +14,16 @@
   margin-bottom: var(--space-5);
 }
 
+.adminTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   border-radius: var(--radius-sm);
@@ -296,4 +307,159 @@
 .deleteButton:disabled {
   cursor: wait;
   opacity: 0.5;
+}
+
+.photoSection,
+.loginCard {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loginPage {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) var(--gutter);
+  background: var(--color-background);
+}
+
+.loginCard {
+  width: min(100%, 24rem);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+
+.loginCard h1 {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: var(--fs-xl);
+}
+
+.loginCard input {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  font-size: 16px;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-3);
+}
+
+.selectionToolbar,
+.photoToolbar,
+.rowSelect,
+.photoSelectAll {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.selectionToolbar,
+.photoToolbar {
+  flex-wrap: wrap;
+}
+
+.selectionToolbar {
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.rowSelect input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.dangerButton {
+  color: var(--color-danger);
+}
+
+.photoToolbar [role='status'] {
+  margin-inline-end: auto;
+  color: var(--color-text-muted);
+}
+
+.photoSelectAll input,
+.photoCheckbox {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.photoCheckbox {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px var(--color-paper);
+}
+
+.photoCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+
+.photoPreview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--color-surface);
+}
+
+.photoPreview span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.photoPreview img:not([hidden]) + span {
+  display: none;
+}
+
+.photoPreview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoDetails {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.photoDetails strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.photoDetails time,
+.photoPaging {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.photoPaging {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
 }
