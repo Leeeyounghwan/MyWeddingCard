@@ -77,7 +77,7 @@ function Manage() {
   return (
     <main className={styles.loginPage}>
       <form className={styles.loginCard} onSubmit={login}>
-        <LockKeyhole size={24} aria-hidden="true" />
+        <span className={styles.loginIcon}><LockKeyhole size={23} aria-hidden="true" /></span>
         <h1>{session?.setup ? '관리 비밀번호 설정' : '청첩장 관리'}</h1>
         <label htmlFor="admin-password">{session?.setup ? '새 비밀번호 (8~50자)' : '관리 비밀번호'}</label>
         <input key={session?.setup ? 'new' : 'current'} id="admin-password" type="password"

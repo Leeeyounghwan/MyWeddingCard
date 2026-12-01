@@ -115,43 +115,48 @@ export function AdminGuestPhotos({ request, formatDate }: { request: AdminReques
 
   return (
     <section aria-label="하객 사진 목록" aria-busy={loading} className={styles.photoSection}>
-      <div className={styles.actions}>
+      <div className={styles.header}>
+        <h1>하객 사진</h1>
         <Button size="sm" variant="soft" loading={loading} disabled={selecting || downloading || deleting}
           icon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => void load(0)}>새로고침</Button>
       </div>
       {(result.total > 0 || selected.size > 0) && <div className={styles.photoToolbar}>
         <label className={styles.photoSelectAll}>
-          <input type="checkbox" checked={allSelected} disabled={busy || result.total === 0}
+          <input type="checkbox" className={styles.checkbox} checked={allSelected} disabled={busy || result.total === 0}
             ref={(element) => { if (element) element.indeterminate = !allSelected && selected.size > 0 }}
             onChange={(event) => void selectAll(event.target.checked)} />
           전체 선택
         </label>
         <span role="status">{selecting ? '사진 목록 불러오는 중' : downloading ? `${downloaded}/${selected.size}장 준비 중` : `${selected.size}장 선택`}</span>
-        {downloading
-          ? <Button size="sm" onClick={() => archiveRequest.current?.abort()}>취소</Button>
-          : <Button size="sm" variant="primary" disabled={busy || selected.size === 0}
-            icon={<Download size={14} aria-hidden="true" />} onClick={() => void downloadSelected()}>ZIP 다운로드</Button>}
-        <Button size="sm" className={styles.dangerButton} disabled={busy || !selected.size} loading={deleting}
-          icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => void deleteSelected()}>선택 삭제</Button>
+        <div className={styles.photoActions}>
+          {downloading
+            ? <Button size="sm" onClick={() => archiveRequest.current?.abort()}>취소</Button>
+            : <Button size="sm" variant="primary" disabled={busy || selected.size === 0}
+              icon={<Download size={14} aria-hidden="true" />} onClick={() => void downloadSelected()}>ZIP 다운로드</Button>}
+          <Button size="sm" className={styles.dangerButton} disabled={busy || !selected.size} loading={deleting}
+            icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => void deleteSelected()}>선택 삭제</Button>
+        </div>
       </div>}
       {result.photos.length === 0 ? <p className={styles.empty}>{loading ? '사진을 불러오는 중입니다.' : '접수된 하객 사진이 없습니다.'}</p> : (
         <div className={styles.photoGrid}>
           {result.photos.map((photo) => (
-            <article key={photo.id} className={styles.photoCard}>
+            <article key={photo.id} className={styles.photoCard} data-selected={selected.has(photo.id)}>
               <div className={styles.photoPreview}>
                 {photo.url && <img key={photo.url} src={photo.url} alt={photo.name} loading="lazy" decoding="async"
                   referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true }} />}
                 <span aria-hidden="true"><Image size={20} /> 미리보기 없음</span>
-                <input type="checkbox" className={styles.photoCheckbox} aria-label={`${photo.name} 선택`}
-                  checked={selected.has(photo.id)} disabled={busy} onChange={(event) => {
-                    const checked = event.target.checked
-                    setSelected((current) => {
-                      const next = new Set(current)
-                      if (checked) next.add(photo.id)
-                      else next.delete(photo.id)
-                      return next
-                    })
-                  }} />
+                <label className={styles.photoCheckbox}>
+                  <input type="checkbox" className={styles.checkbox} aria-label={`${photo.name} 선택`}
+                    checked={selected.has(photo.id)} disabled={busy} onChange={(event) => {
+                      const checked = event.target.checked
+                      setSelected((current) => {
+                        const next = new Set(current)
+                        if (checked) next.add(photo.id)
+                        else next.delete(photo.id)
+                        return next
+                      })
+                    }} />
+                </label>
               </div>
               <div className={styles.photoDetails}>
                 <strong title={photo.name}>{photo.name}</strong>
