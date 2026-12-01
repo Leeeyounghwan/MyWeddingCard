@@ -4,6 +4,7 @@ import { features } from '../../data/wedding'
 import { useDisclosure } from '../../hooks/useDisclosure'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { Button } from '../common/Button'
+import { Section } from '../common/Section'
 import { getGuestPhotoStatus } from './guestPhotoUpload'
 import styles from './GuestPhotos.module.css'
 
@@ -53,35 +54,55 @@ export function GuestPhotos({ weddingDay = false }: { weddingDay?: boolean }) {
     }
   }, [])
 
+  const status = {
+    closed: '사진 접수가 마감되었어요.',
+    checking: '사진 접수 상태를 확인 중이에요.',
+    unavailable: '지금은 사진을 받을 수 없어요. 잠시 후 다시 확인해 주세요.',
+    open: null,
+  }[availability]
+  const deadlineNote = Number.isFinite(deadline) && (
+    <p className={styles.deadline}>{deadlineFormat.format(deadline - 1)}까지 · 두 사람만 볼 수 있어요</p>
+  )
+  const pickPhotos = (
+    <Button variant="outline" aria-haspopup="dialog" onClick={() => {
+      if (!live && isPreviewClosed()) setAvailability('closed')
+      else sheet.show()
+    }}>
+      사진 고르기
+    </Button>
+  )
+
   return (
-    <section id="guest-photos" className={styles.section} data-wedding-day={weddingDay || undefined}
-      aria-labelledby="guest-photos-title">
-      <div className={styles.card}>
-        <div className={styles.cardIcon}><ImagePlus size={20} aria-hidden="true" /></div>
-        <div className={styles.cardContent}>
-          <h2 id="guest-photos-title">{action}</h2>
-          {availability === 'closed' && <p>사진 접수가 마감되었어요.</p>}
-          {availability === 'checking' && <p>사진 접수 상태를 확인 중이에요.</p>}
-          {availability === 'unavailable' && <p>지금은 사진을 받을 수 없어요. 잠시 후 다시 확인해 주세요.</p>}
-          {availability === 'open' && (
-            <>
-              <p>함께한 순간을 사진으로 남겨 주세요.</p>
-              {Number.isFinite(deadline) && <p className={styles.deadline}>{deadlineFormat.format(deadline - 1)}까지 · 두 사람만 볼 수 있어요</p>}
-              <Button variant="outline" onClick={() => {
-                if (!live && isPreviewClosed()) setAvailability('closed')
-                else sheet.show()
-              }} aria-haspopup="dialog">
-                사진 고르기
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+    <>
+      {weddingDay ? (
+        <section id="guest-photos" className={styles.daySection} aria-labelledby="guest-photos-title">
+          <div className={styles.card}>
+            <div className={styles.cardIcon}><ImagePlus size={20} aria-hidden="true" /></div>
+            <div className={styles.cardContent}>
+              <h2 id="guest-photos-title">{action}</h2>
+              {status ? <p>{status}</p> : (
+                <>
+                  <p>함께한 순간을 사진으로 남겨 주세요.</p>
+                  {deadlineNote}
+                  {pickPhotos}
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <Section id="guest-photos" eyebrow="Guest Photos" title={action} tone="surface"
+          description={'오늘은 하객 여러분이 사진작가예요!\n함께 웃고 축하한 순간을 사진으로 남겨 주세요.'}>
+          <div className={styles.sectionActions}>
+            {status ? <p>{status}</p> : pickPhotos}
+          </div>
+        </Section>
+      )}
       {GuestPhotoSheet && sheet.mounted && (
         <Suspense fallback={null}>
           <GuestPhotoSheet open={sheet.open} onClose={sheet.hide} title={action} live={live} />
         </Suspense>
       )}
-    </section>
+    </>
   )
 }

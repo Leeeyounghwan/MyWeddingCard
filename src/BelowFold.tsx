@@ -20,9 +20,9 @@ export default function BelowFold() {
       <WeddingDay>{features.countdown && <Countdown />}</WeddingDay>
       <Couple />
       <Gallery />
-      {guestPhotosVisible && <GuestPhotos />}
       <Location />
       {features.rsvp && <Rsvp />}
+      {guestPhotosVisible && <GuestPhotos />}
       {features.guestbook && <Guestbook />}
       {features.account && <Account />}
       <Ending />

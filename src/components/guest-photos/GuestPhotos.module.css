@@ -1,9 +1,13 @@
-.section {
-  padding: var(--space-7) var(--gutter);
+.sectionActions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  font-size: var(--fs-sm);
 }
 
-.section[data-wedding-day] {
-  padding-block: 0 var(--space-4);
+.daySection {
+  padding: 0 var(--gutter) var(--space-4);
 }
 
 .card {
@@ -37,7 +41,7 @@
   line-height: 1.55;
 }
 
-.cardContent .deadline {
+.deadline {
   color: var(--color-text-muted);
 }
 
