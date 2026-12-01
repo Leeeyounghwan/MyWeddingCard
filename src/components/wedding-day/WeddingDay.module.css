@@ -86,8 +86,9 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 80px;
-  height: 80px;
+  width: 52px;
+  height: 52px;
+  max-width: none;
   overflow: visible;
   transform: translate(-50%, -50%);
   transform-origin: center;
@@ -101,20 +102,18 @@
 
 @keyframes heartBeat {
   0%,
-  70%,
+  22%,
+  45%,
   100% {
-    opacity: 0.92;
     transform: translate(-50%, -50%) scale(1);
   }
 
   12% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.08);
+    transform: translate(-50%, -50%) scale(1.18);
   }
 
-  24% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(0.99);
+  33% {
+    transform: translate(-50%, -50%) scale(1.1);
   }
 }
 
