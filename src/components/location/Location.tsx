@@ -1,7 +1,8 @@
-import { ArrowUpRight, ChevronRight, Copy, Phone, SquareParking } from 'lucide-react'
-import { Suspense, useCallback, useState } from 'react'
+import { ArrowUpRight, ChevronRight, Copy, Phone, SquareParking, X, ZoomIn } from 'lucide-react'
+import { Suspense, useCallback, useRef, useState } from 'react'
 import { venue } from '../../data/wedding'
 import { transportation } from '../../data/transportation'
+import { asset } from '../../lib/asset'
 import { getCurrentPosition, openKakaoMap, openNaverMap, openTmap } from '../../lib/map'
 import { copyText } from '../../lib/share'
 import { Reveal } from '../common/Reveal'
@@ -27,6 +28,8 @@ const parking = transportation.find((item) => item.kind === 'parking')
 export function Location({ weddingDay = false }: { weddingDay?: boolean }) {
   const [mapFailed, setMapFailed] = useState(false)
   const [parkingGuideOpen, setParkingGuideOpen] = useState(false)
+  const [expandedPhoto, setExpandedPhoto] = useState<{ src: string; alt: string } | null>(null)
+  const photoDialog = useRef<HTMLDialogElement>(null)
   const [showMap, setShowMap] = useState(false)
   const onMapError = useCallback(() => setMapFailed(true), [])
   const openRoute = useCallback(async (app: MapApp) => {
@@ -37,6 +40,26 @@ export function Location({ weddingDay = false }: { weddingDay?: boolean }) {
     else if (app === 'kakao') openKakaoMap(from)
     else openTmap(from)
   }, [])
+
+  const parkingImage = (path: string, alt: string) => {
+    const src = asset(path)
+    return (
+      <button
+        type="button"
+        className={styles.parkingImage}
+        aria-label={`${alt} 확대`}
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true })
+          setExpandedPhoto({ src, alt })
+          photoDialog.current?.showModal()
+        }}
+      >
+        <img src={src} alt={alt} />
+        <ZoomIn className={styles.zoomIcon} size={18} aria-hidden="true" />
+      </button>
+    )
+  }
 
   const map = (
     <Reveal className={styles.mapFrame} delay={0.1}>
@@ -160,20 +183,17 @@ export function Location({ weddingDay = false }: { weddingDay?: boolean }) {
           <div className={styles.parkingGuideHeading}>
             <h3>주차장 안내</h3>
           </div>
-          <img
-            src="/images/parking/parking-map.png"
-            alt="웨스턴팰리스 웨딩하우스 주차장 및 예식장 위치 안내 지도"
-          />
+          {parkingImage('images/parking/parking-map.png', '웨스턴팰리스 웨딩하우스 주차장 및 예식장 위치 안내 지도')}
           <div className={styles.walkingGuidePanel}>
             <h3 className={styles.walkingGuideTitle}>지하 2층 주차장에서 예식장까지 상세 안내</h3>
             <div className={styles.walkingGuideGrid}>
             <article className={styles.walkingGuideCard}>
-              <img src="/images/parking/guide/step-1.png" alt="지하 2층 주차장에서 A동 방향 표지판" />
+              {parkingImage('images/parking/guide/step-1.png', '지하 2층 주차장에서 A동 방향 표지판')}
               <strong>1. 지하 2층 A동 방향</strong>
               <p>주차 후 안내 표지판을 따라 A동 방향으로 이동해 주세요.</p>
             </article>
             <article className={styles.walkingGuideCard}>
-              <img src="/images/parking/guide/step-2.png" alt="지하 2층 만남의광장 표지판과 복도" />
+              {parkingImage('images/parking/guide/step-2.png', '지하 2층 만남의광장 표지판과 복도')}
               <strong>2. 만남의광장 통과</strong>
               <p>
                 ‘만남의광장’ 표지를 따라 복도를 직진해 주세요.
@@ -181,18 +201,41 @@ export function Location({ weddingDay = false }: { weddingDay?: boolean }) {
               </p>
             </article>
             <article className={styles.walkingGuideCard}>
-              <img src="/images/parking/guide/step-3.png" alt="지하철 연결 통로와 2번 출구 방향" />
+              {parkingImage('images/parking/guide/step-3.png', '지하철 연결 통로와 2번 출구 방향')}
               <strong>3. 지하철 2번 출구 이용</strong>
               <p>연결 통로를 따라 2번 출구 방향으로 이동해 주세요.</p>
             </article>
             <article className={styles.walkingGuideCard}>
-              <img src="/images/parking/guide/step-4.png" alt="길 건너 웨스턴팰리스 웨딩홀 방향" />
+              {parkingImage('images/parking/guide/step-4.png', '길 건너 웨스턴팰리스 웨딩홀 방향')}
               <strong>4. 웨딩홀 도착</strong>
               <p>오른쪽 골목으로 들어오시면 웨딩홀이 보입니다.</p>
             </article>
             </div>
           </div>
         </div>
+        <dialog
+          ref={photoDialog}
+          className={styles.photoDialog}
+          aria-label="주차 안내 이미지 전체화면"
+          onClose={() => setExpandedPhoto(null)}
+          onKeyDown={(event) => {
+            // Let the browser close the photo without closing the parking sheet.
+            if (event.key === 'Escape') event.stopPropagation()
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close()
+          }}
+        >
+          <button
+            type="button"
+            className={styles.photoClose}
+            aria-label="전체화면 닫기"
+            onClick={() => photoDialog.current?.close()}
+          >
+            <X size={24} aria-hidden="true" />
+          </button>
+          {expandedPhoto && <img src={expandedPhoto.src} alt={expandedPhoto.alt} />}
+        </dialog>
       </Sheet>
     </Section>
   )
