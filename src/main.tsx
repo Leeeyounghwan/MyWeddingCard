@@ -23,6 +23,17 @@ for (const eventName of ['contextmenu', 'dragstart']) {
   })
 }
 
+document.addEventListener('keydown', (event) => {
+  const inspectorKey = ['KeyI', 'KeyJ', 'KeyC'].includes(event.code)
+  const shortcut = event.key === 'F12'
+    || (inspectorKey && event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey)
+    || (inspectorKey && event.metaKey && event.altKey && !event.ctrlKey)
+
+  if (!shortcut) return
+  event.preventDefault()
+  if (!event.repeat) window.alert('해당 페이지에서 개발자 도구 사용은 불가합니다.')
+}, { capture: true })
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* LazyMotion + m 컴포넌트: 필요한 애니메이션 기능만 번들에 포함 (drag/layout 제외) */}
