@@ -8,9 +8,10 @@ function localManageSetup(base: string, env: Record<string, string>): Plugin {
     name: 'local-manage-setup',
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
-        if (request.url === `${base}manage`) {
+        const pathname = request.url?.split('?', 1)[0]
+        if (pathname && (pathname === `${base}manage` || pathname === `${base}intro-preview`)) {
           response.statusCode = 302
-          response.setHeader('Location', `${base}manage/`)
+          response.setHeader('Location', `${pathname}/${request.url?.slice(pathname.length) ?? ''}`)
           return response.end()
         }
         if (request.url !== `${base}__manage_setup`) return next()
@@ -89,7 +90,7 @@ export default defineConfig(({ mode }) => {
     base,
     plugins: [react(), htmlMeta(siteUrl, base), localManageSetup(base, env)],
     build: {
-      rolldownOptions: { input: ['index.html', 'manage/index.html'] },
+      rolldownOptions: { input: ['index.html', 'manage/index.html', 'intro-preview/index.html'] },
       target: 'es2020',
       cssCodeSplit: true,
       sourcemap: false,
