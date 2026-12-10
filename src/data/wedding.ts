@@ -22,7 +22,7 @@ export const groom: Person = {
   nameEn: 'Young Hwan',
   relation: '아들', // ✏️ 예: '장남', '차남'
   phone: import.meta.env.VITE_GROOM_PHONE ?? '',
-  photo: 'images/couple/groom-12.jpg', // ✏️ public/images/couple/ 에 사진을 넣고 경로 변경
+  photo: 'images/gallery/groom.jpg',
   intro: '', // ✏️ 한 줄 소개 (선택)
   profile: [
     // ✏️ 필요한 항목만 추가하세요. 비워두면 표시되지 않습니다.
@@ -39,7 +39,7 @@ export const bride: Person = {
   nameEn: 'Eun Jin',
   relation: '딸', // ✏️ 예: '장녀', '차녀'
   phone: import.meta.env.VITE_BRIDE_PHONE ?? '',
-  photo: 'images/couple/bride-11.jpg',
+  photo: 'images/gallery/bride-1.jpg',
   intro: '',
   profile: [],
   father: { name: '', phone: import.meta.env.VITE_BRIDE_FATHER_PHONE ?? '' }, // ✏️ 신부 아버지
@@ -87,7 +87,7 @@ export const invitation = {
 export const ending = {
   eyebrow: 'Our New Beginning',
   lines: ['귀한 걸음으로', '저희의 시작을 함께해 주세요.'],
-  photo: 'images/ending/moment-02.jpg', // ✏️ 엔딩 배경 사진
+  photo: 'images/gallery/ending.jpg',
 }
 
 /** 섹션 표시 여부 / 동작 옵션 */

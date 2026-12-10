@@ -62,22 +62,19 @@ function photoSvg({ w, h, seed, label, dark = false }) {
 }
 
 // 히어로 · 엔딩
-write('images/hero.svg', photoSvg({ w: 1200, h: 1800, seed: 2, label: 'public/images/hero.webp', dark: true }))
-write('images/ending.svg', photoSvg({ w: 1200, h: 1600, seed: 4, label: 'public/images/ending.webp' }))
+write('images/gallery/1.svg', photoSvg({ w: 1200, h: 1800, seed: 2, label: 'images/gallery/1.jpg', dark: true }))
+write('images/gallery/ending.svg', photoSvg({ w: 1200, h: 1600, seed: 4, label: 'images/gallery/ending.jpg' }))
 
 // 신랑 · 신부
-write('images/couple/groom.svg', photoSvg({ w: 900, h: 1200, seed: 1, label: 'images/couple/groom.webp' }))
-write('images/couple/bride.svg', photoSvg({ w: 900, h: 1200, seed: 3, label: 'images/couple/bride.webp' }))
+write('images/gallery/groom.svg', photoSvg({ w: 900, h: 1200, seed: 1, label: 'images/gallery/groom.jpg' }))
+write('images/gallery/bride-1.svg', photoSvg({ w: 900, h: 1200, seed: 3, label: 'images/gallery/bride-1.jpg' }))
 
-// 갤러리 (data/gallery.ts 의 비율과 동일)
-const sizes = [
-  [1600, 1200], [1200, 1600], [1200, 1500], [1200, 1600], [1600, 1200], [1200, 1800],
-  [1200, 1500], [1200, 1600], [1600, 1200], [1200, 1500], [1200, 1600], [1200, 1800],
-]
-sizes.forEach(([w, h], i) => {
-  const n = String(i + 1).padStart(2, '0')
-  write(`images/gallery/${n}.svg`, photoSvg({ w, h, seed: i + 11, label: `images/gallery/${n}.webp` }))
-})
+// 갤러리 1번은 위에서 히어로용으로 생성합니다.
+for (let number = 2; number <= 26; number++) {
+  const height = number >= 22 && number <= 25 ? 1600 : 1800
+  const path = `images/gallery/${number}`
+  write(`${path}.svg`, photoSvg({ w: 1200, h: height, seed: number + 10, label: `${path}.jpg` }))
+}
 
 // 파비콘 (SVG 모노그램)
 write(

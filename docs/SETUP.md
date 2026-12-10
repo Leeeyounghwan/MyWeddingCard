@@ -228,14 +228,14 @@ cp .env.example .env
 
 | 위치 | 파일 | 설정 |
 | --- | --- | --- |
-| 메인 | `public/images/hero.webp` (세로 2:3) | `site.ts → media.heroImage` |
-| 엔딩 | `public/images/ending.webp` | `wedding.ts → ending.photo` |
-| 신랑/신부 | `public/images/couple/groom.webp`, `bride.webp` (3:4) | `wedding.ts → groom.photo / bride.photo` |
-| 갤러리 | `public/images/gallery/01.webp …` | `gallery.ts` (src, width, height, alt) |
+| 메인 | `public/images/gallery/1.jpg` | `site.ts → media.heroImage` |
+| 엔딩 | `public/images/gallery/ending.jpg` | `wedding.ts → ending.photo` |
+| 신랑/신부 | `public/images/gallery/groom.jpg`, `public/images/gallery/bride-1.jpg` | `wedding.ts → groom.photo / bride.photo` |
+| 갤러리 | `public/images/gallery/2.jpg` ~ `26.jpg` | `gallery.ts` (src, width, height, alt) |
 | 저장용 카드 | 비우면 hero 사용 | `site.ts → media.cardImage` |
 | 공유 미리보기 | `public/og-image.png` 또는 `.jpg` (1200×630) | `site.ts → meta.ogImage` |
 
-- 갤러리 목록은 `gallery.ts` 의 `placeholder(...)` 대신 `{ src: 'images/gallery/01.webp', width: 1200, height: 1600, alt: '...' }` 형식으로 적습니다.
+- 갤러리 사진을 교체하면 `gallery.ts` 에 실제 파일 경로와 가로·세로 크기를 기록합니다.
 - 임시 SVG 파일은 교체가 끝나면 삭제해도 됩니다.
 - 히어로 사진은 `index.html` 에서 자동으로 preload 됩니다.
 
