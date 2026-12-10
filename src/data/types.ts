@@ -85,6 +85,7 @@ export interface GalleryImage {
   width: number
   height: number
   alt: string
+  objectPosition?: string
 }
 
 export type TransportKind = 'subway' | 'bus' | 'car' | 'parking' | 'shuttle' | 'train'

@@ -102,12 +102,14 @@ export function Carousel({ images }: { images: GalleryImage[] }) {
           {images.map((image, i) => (
             <div key={image.src} className={styles.slide} aria-hidden={i !== index}>
               <img src={asset(image.src)} alt={image.alt} width={image.width} height={image.height}
+                style={{ objectPosition: image.objectPosition }}
                 draggable={false} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
             </div>
           ))}
         </div>
         {outgoing && <img key={outgoing.request} className={styles.outgoing}
           src={asset(outgoing.image.src)} alt="" aria-hidden="true" draggable={false}
+          style={{ objectPosition: outgoing.image.objectPosition }}
           onAnimationEnd={() => setOutgoing((active) => active?.request === outgoing.request ? null : active)} />}
         {count > 1 && <>
           <button type="button" className={`${styles.arrow} ${styles.prev}`} aria-label="이전 사진"
@@ -122,7 +124,8 @@ export function Carousel({ images }: { images: GalleryImage[] }) {
           {images.map((image, i) => <button key={image.src} type="button" className={styles.thumb}
             data-active={i === index || undefined} aria-pressed={i === index}
             aria-label={`웨딩 사진 ${i + 1} 보기`} onClick={() => goTo(i)}>
-            <img src={asset(image.src)} alt="" width={image.width} height={image.height} loading="lazy" draggable={false} />
+            <img src={asset(image.src)} alt="" width={image.width} height={image.height}
+              style={{ objectPosition: image.objectPosition }} loading="lazy" draggable={false} />
           </button>)}
         </div>
       </>}
