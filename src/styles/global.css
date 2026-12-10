@@ -66,6 +66,12 @@ img:not([data-allow-save]) {
   touch-action: pan-x pan-y;
 }
 
+/* 사진 대신 바깥 버튼이나 프레임이 눌리도록 해 이미지 저장 메뉴를 줄입니다. */
+img[src*="/images/gallery/"]:not([data-allow-save]),
+img[src*="/images/parking/"]:not([data-allow-save]) {
+  pointer-events: none;
+}
+
 button,
 input,
 textarea,
