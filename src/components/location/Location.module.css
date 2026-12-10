@@ -531,16 +531,46 @@
   place-items: center;
 }
 
-.photoDialog img {
+.photoFrame {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.photoFrame[data-zoomed='true'] {
+  cursor: grab;
+}
+
+.photoFrame[data-zoomed='true']:active {
+  cursor: grabbing;
+}
+
+.photoFrame img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
+  user-select: none;
 }
 
 .photoClose {
   position: absolute;
   top: calc(12px + env(safe-area-inset-top));
   right: calc(12px + env(safe-area-inset-right));
+}
+
+.photoZoomControls {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+}
+
+.photoClose,
+.photoZoomControls button {
   width: 44px;
   height: 44px;
   display: grid;
@@ -548,4 +578,9 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.13);
   color: #fff;
+}
+
+.photoZoomControls button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

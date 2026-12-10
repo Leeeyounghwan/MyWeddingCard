@@ -8,6 +8,7 @@ import { copyText } from '../../lib/share'
 import { Reveal } from '../common/Reveal'
 import { Section } from '../common/Section'
 import { MapView } from './map/MapProvider'
+import { ParkingPhoto } from './ParkingPhoto'
 import { StaticMap } from './StaticMap'
 import { Transportation } from './Transportation'
 import { Sheet } from '../common/Sheet'
@@ -234,7 +235,7 @@ export function Location({ weddingDay = false }: { weddingDay?: boolean }) {
           >
             <X size={24} aria-hidden="true" />
           </button>
-          {expandedPhoto && <img src={expandedPhoto.src} alt={expandedPhoto.alt} />}
+          {expandedPhoto && <ParkingPhoto key={expandedPhoto.src} {...expandedPhoto} />}
         </dialog>
       </Sheet>
     </Section>
