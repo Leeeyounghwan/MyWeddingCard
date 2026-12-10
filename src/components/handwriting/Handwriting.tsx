@@ -1,3 +1,5 @@
+import styles from './Handwriting.module.css'
+
 export type Stroke = [path: string, milliseconds: number, lift?: number, timing?: string]
 export type Letter = { x: number; y: number; strokes: Stroke[]; transform?: string }
 
@@ -27,17 +29,19 @@ export function Handwriting({
   mode,
   compact = false,
   decorative = false,
+  className,
 }: {
   design: HandwritingDesign
   mode: 'writing' | 'waiting' | 'still'
   compact?: boolean
   decorative?: boolean
+  className?: string
 }) {
   const pace = compact ? 0.64 : 1
 
   return (
     <svg
-      className="handwriting"
+      className={className ? `${styles.handwriting} ${className}` : styles.handwriting}
       data-mode={mode}
       viewBox={design.viewBox}
       role="img"

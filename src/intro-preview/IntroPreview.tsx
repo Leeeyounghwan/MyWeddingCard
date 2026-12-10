@@ -1,9 +1,10 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Handwriting, type HandwritingDesign } from './Handwriting'
+import { Handwriting, type HandwritingDesign } from '../components/handwriting/Handwriting'
+import { koreanHandwriting } from '../components/handwriting/koreanHandwriting'
 import { englishHandwriting, stackedEnglishHandwriting } from './englishHandwriting'
-import { koreanHandwriting, koreanHeartHandwriting, playfulHandwriting, playfulHeartHandwriting } from './koreanHandwriting'
+import { koreanHeartHandwriting, playfulHandwriting, playfulHeartHandwriting } from './koreanHandwriting'
 import './introPreview.css'
 
 type Lettering = { lines: string[]; lang: 'ko' | 'en' }
@@ -114,7 +115,7 @@ function Opening({ design, duration, frames, onFinish }: {
           {frames.map((path) => <Photo key={path} path={path} width={400} alt="" eager />)}
         </div>
       )}
-      <Handwriting design={design} mode="writing" />
+      <Handwriting className="handwriting" design={design} mode="writing" />
       <button type="button" className="skip" onClick={onFinish}>건너뛰기</button>
     </div>
   )
@@ -132,7 +133,7 @@ function PreviewStage({ theme, design = theme.opening, duration }: {
       <div className="stage-photo"><Photo path={theme.cover} width={800} alt="살롱드레터 샘플 웨딩 사진" eager /></div>
       <div className="stage-caption">
         {theme.coverHandwriting
-          ? <Handwriting design={theme.coverHandwriting} compact mode={coverMode} />
+          ? <Handwriting className="handwriting" design={theme.coverHandwriting} compact mode={coverMode} />
           : <LetteringText lettering={theme.lettering} className="stage-lettering" />}
         <p className="stage-date">2027.04.25 · 오후 12시</p>
         <p className="stage-venue">웨스턴팰리스 호텔 웨딩 · 7층 웨스턴홀</p>

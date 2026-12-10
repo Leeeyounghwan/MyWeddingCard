@@ -1,8 +1,10 @@
 import { m, useReducedMotion, useScroll, useTransform, type Variants } from 'framer-motion'
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { bride, groom, media } from '../../data/wedding'
 import { asset } from '../../lib/asset'
-import { wd, weekdayKo } from '../../lib/date'
+import { Handwriting } from '../handwriting/Handwriting'
+import { koreanHandwriting } from '../handwriting/koreanHandwriting'
+import { heroDate, heroVenue } from './heroLettering'
 import styles from './Hero.module.css'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -54,24 +56,62 @@ export function Hero() {
 
       <m.div className={styles.inner} style={{ opacity: textOpacity }}>
         <m.div className={styles.bottom} variants={container} initial="hidden" animate="show">
-          <m.dl variants={item} className={styles.meta}>
-            <div>
-              <dt className="sr-only">예식일</dt>
-              <dd className={styles.dateKo}>
-                {wd.year}년 {wd.month}월 {wd.day}일 {weekdayKo}요일 {wd.hour < 12 ? '오전' : '오후'}{' '}
-                {wd.hour % 12 || 12}시
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">예식장</dt>
-              <dd className={styles.venue}>
-                <strong className={styles.venueStrong}>웨스턴팰리스 호텔 웨딩</strong>
-              </dd>
-            </div>
-          </m.dl>
+          <m.div variants={item} className={styles.caption}>
+            <Handwriting className={styles.title} design={koreanHandwriting} mode="still" />
+            <dl className={styles.meta}>
+              <div>
+                <dt className="sr-only">예식일</dt>
+                <dd className={styles.dateKo}>
+                  <time dateTime={heroDate.dateTime}>
+                    {heroDate.lettering
+                      ? <Handwriting design={heroDate.lettering} mode="still" />
+                      : heroDate.text}
+                  </time>
+                </dd>
+              </div>
+              <div>
+                <dt className="sr-only">예식장</dt>
+                <dd className={styles.venue}>
+                  {heroVenue.lettering
+                    ? <Handwriting design={heroVenue.lettering} mode="still" />
+                    : heroVenue.text}
+                </dd>
+              </div>
+            </dl>
+          </m.div>
         </m.div>
       </m.div>
 
+      <HeroIntro />
     </section>
+  )
+}
+
+function HeroIntro() {
+  const introRef = useRef<HTMLDialogElement>(null)
+
+  useLayoutEffect(() => {
+    const intro = introRef.current
+    if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    intro.showModal()
+    return () => intro.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={introRef}
+      className={styles.intro}
+      aria-label="청첩장 인트로"
+      style={{ animationDuration: `${koreanHandwriting.duration + 1500}ms` }}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close()
+      }}
+    >
+      <Handwriting className={styles.introTitle} design={koreanHandwriting} mode="writing" />
+      <button type="button" className={styles.introSkip} onClick={() => introRef.current?.close()}>
+        건너뛰기
+      </button>
+    </dialog>
   )
 }

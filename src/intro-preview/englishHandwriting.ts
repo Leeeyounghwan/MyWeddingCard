@@ -1,4 +1,4 @@
-import { handwritingDesign, type Letter, type Stroke } from './Handwriting'
+import { handwritingDesign, type Letter, type Stroke } from '../components/handwriting/Handwriting'
 
 type Glyph = { width: number; strokes: Stroke[] }
 
