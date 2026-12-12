@@ -13,6 +13,7 @@ export type MusicStatus = 'idle' | 'playing' | 'paused' | 'unavailable'
 const PREF_KEY = 'music-muted'
 
 let audio: HTMLAudioElement | null = null
+let playRequest: Promise<boolean> | null = null
 let status: MusicStatus = features.music && media.bgm.src ? 'idle' : 'unavailable'
 const listeners = new Set<() => void>()
 
@@ -33,6 +34,9 @@ function ensureAudio(): HTMLAudioElement | null {
   audio.setAttribute('playsinline', '')
   audio.addEventListener('play', () => set('playing'))
   audio.addEventListener('pause', () => set('paused'))
+  audio.addEventListener('ended', () => {
+    audio?.play().catch(() => set('paused'))
+  })
   // 파일이 없거나 재생할 수 없는 형식이면 음악 버튼을 숨깁니다.
   audio.addEventListener('error', () => set('unavailable'))
   return audio
@@ -41,15 +45,24 @@ function ensureAudio(): HTMLAudioElement | null {
 async function play(): Promise<boolean> {
   const el = ensureAudio()
   if (!el) return false
-  try {
-    await el.play()
-    writeStorage(PREF_KEY, '0')
-    return true
-  } catch {
-    // 자동재생 차단 등 — 버튼으로 다시 재생 가능
-    if (status !== 'unavailable') set('paused')
-    return false
-  }
+  if (!el.paused && !el.ended) return true
+  if (playRequest) return playRequest
+
+  playRequest = el.play()
+    .then(() => {
+      writeStorage(PREF_KEY, '0')
+      return true
+    })
+    .catch(() => {
+      // 자동재생 차단 등 — 버튼으로 다시 재생 가능
+      if (status !== 'unavailable') set('paused')
+      return false
+    })
+    .finally(() => {
+      playRequest = null
+    })
+
+  return playRequest
 }
 
 function pause() {
@@ -61,7 +74,9 @@ export const music = {
   play,
   pause,
   startAutoplay() {
-    if (music.userMuted || status === 'unavailable') return () => {}
+    // 새 방문마다 인트로 시작과 함께 자동재생을 다시 시도합니다.
+    // 브라우저 정책으로 차단되면 아래 첫 사용자 입력에서 재시도합니다.
+    if (status === 'unavailable') return () => {}
     const cleanup = () => {
       document.removeEventListener('touchend', retry, true)
       document.removeEventListener('pointerup', retry, true)
@@ -70,7 +85,7 @@ export const music = {
     }
     const retry = (event: Event) => {
       if (event.target instanceof Element && event.target.closest('[data-music-control]')) return
-      if (music.userMuted || status === 'playing') { cleanup(); return }
+      if (status === 'playing') { cleanup(); return }
       void play().then((started) => { if (started) cleanup() })
     }
     document.addEventListener('touchend', retry, true)
@@ -81,7 +96,7 @@ export const music = {
     return cleanup
   },
   toggle() {
-    if (status === 'playing') pause()
+    if (audio && !audio.paused && !audio.ended) pause()
     else void play()
   },
   /** 사용자가 이전에 음악을 끈 적이 있으면 자동 재생하지 않습니다. */

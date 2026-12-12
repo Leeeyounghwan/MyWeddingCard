@@ -57,7 +57,6 @@ export function Hero() {
       <m.div className={styles.inner} style={{ opacity: textOpacity }}>
         <m.div className={styles.bottom} variants={container} initial="hidden" animate="show">
           <m.div variants={item} className={styles.caption}>
-            <Handwriting className={styles.title} design={koreanHandwriting} mode="still" />
             <dl className={styles.meta}>
               <div>
                 <dt className="sr-only">예식일</dt>
